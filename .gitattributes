@@ -1,0 +1,3 @@
+# Keep the scripts byte for byte: UTF-8 with BOM and CRLF.
+# Windows PowerShell 5.1 reads a file without a BOM in the ANSI code page.
+*.ps1 -text
