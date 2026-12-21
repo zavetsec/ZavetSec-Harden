@@ -1,0 +1,36 @@
+name: lint
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  powershell:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Parse with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+            $e = $null; $t = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$t, [ref]$e)
+            foreach ($x in $e) { Write-Host "::error file=$($_.Name),line=$($x.Extent.StartLineNumber)::$($x.Message)"; $bad++ }
+          }
+          if ($bad) { exit 1 }
+      - name: PSScriptAnalyzer (errors fail, warnings are listed)
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          $r = @(Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error,Warning)
+          $r | Format-Table Severity, RuleName, ScriptName, Line -AutoSize | Out-String -Width 220 | Write-Host
+          if (@($r | Where-Object Severity -eq 'Error').Count) { exit 1 }
+      - name: Report stays self-contained
+        shell: bash
+        run: |
+          if git grep -nE 'fonts\.(googleapis|gstatic)\.com|<script[^>]+src=["'"'"']https?:|<link[^>]+href=["'"'"']https?:[^"'"'"']+\.css' -- '*.ps1' '*.sh' '*.py'; then
+            echo "::error::The HTML report must not load anything from the internet"; exit 1
+          fi

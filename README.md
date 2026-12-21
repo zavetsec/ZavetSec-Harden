@@ -5,6 +5,7 @@
 [![CIS](https://img.shields.io/badge/Based%20on-CIS%20%7C%20DISA%20STIG%20%7C%20MS%20Baseline-00b4d8?style=flat-square)](https://cisecurity.org)
 [![License](https://img.shields.io/badge/License-MIT-30d158?style=flat-square)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-1.5.4-ff6b00?style=flat-square)](CHANGELOG.md)
+[![lint](https://github.com/zavetsec/ZavetSec-Harden/actions/workflows/lint.yml/badge.svg)](https://github.com/zavetsec/ZavetSec-Harden/actions/workflows/lint.yml)
 
 **Windows ships with insecure defaults. This fixes them, and can put them back.**
 
